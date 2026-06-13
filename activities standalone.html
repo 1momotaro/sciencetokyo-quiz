@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Activities & Quiz · Science Tokyo</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --navy: #1A2E5A; --teal: #028090; --mint: #02C39A;
+    --white: #FFFFFF; --off: #F6F8FA; --slate: #4A5568;
+    --border: #E2E8F0; --red: #C53030; --red-soft: #FFF0F0;
+    --green: #276749; --green-soft: #F0FFF4; --gold: #D97706;
+  }
+
+  html, body { height: 100%; overflow: hidden; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--off); color: var(--navy); }
+
+  /* ── APP SHELL ── */
+  #app { display: flex; height: 100vh; flex-direction: column; }
+
+  /* HEADER */
+  .app-header {
+    background: var(--navy); padding: 0.6rem 1rem;
+    display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+    flex-shrink: 0; border-bottom: 1px solid rgba(255,255,255,0.1);
+  }
+  .app-badge { background: var(--mint); color: var(--navy); font-size: 0.65rem; font-weight: 700; padding: 0.2rem 0.5rem; border-radius: 4px; letter-spacing: 0.05em; white-space: nowrap; }
+  .app-title { color: #AECBD8; font-size: 0.78rem; font-weight: 400; display: none; flex: 1; }
+  @media (min-width: 480px) { .app-title { display: block; } }
+
+  /* Activities button in header */
+  .btn-activities {
+    background: var(--gold); color: var(--white); border: none;
+    padding: 0.4rem 0.85rem; border-radius: 6px;
+    font-family: 'DM Sans', sans-serif; font-size: 0.75rem; font-weight: 700;
+    cursor: pointer; white-space: nowrap; transition: opacity 0.2s;
+    display: flex; align-items: center; gap: 0.35rem;
+  }
+  .btn-activities:hover { opacity: 0.88; }
+
+  .progress-wrap { display: flex; align-items: center; gap: 0.5rem; flex-shrink: 0; }
+  .prog-label { font-size: 0.72rem; color: #AECBD8; white-space: nowrap; }
+  .prog-track { width: 55px; height: 3px; background: rgba(255,255,255,0.15); border-radius: 2px; overflow: hidden; }
+  .prog-fill { height: 100%; background: var(--mint); border-radius: 2px; transition: width 0.4s ease; }
+
+  /* ── STAGE ── */
+  .stage { flex: 1; overflow: hidden; position: relative; display: flex; flex-direction: column; }
+
+  /* SLIDES */
+  .slide { display: none; flex: 1; overflow-y: auto; padding: 1.25rem 1.1rem 0.75rem; background: var(--off); flex-direction: column; }
+  .slide.active { display: flex; animation: fadeUp 0.22s ease; }
+  @media (min-width: 600px) { .slide { padding: 1.75rem 2rem 1rem; } }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+
+  /* Title slide */
+  .slide-title { background: var(--navy); justify-content: center; }
+  .slide-title .s-tag { display: inline-block; background: var(--mint); color: var(--navy); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 0.22rem 0.55rem; border-radius: 4px; margin-bottom: 0.85rem; }
+  .slide-title h1 { font-family: 'DM Serif Display', serif; font-size: clamp(1.7rem,5vw,2.8rem); color: var(--white); line-height: 1.2; margin-bottom: 0.85rem; }
+  .slide-title p { color: #AECBD8; font-size: 0.9rem; line-height: 1.7; max-width: 540px; }
+
+  /* Divider slide */
+  .slide-divider { background: var(--teal); justify-content: center; }
+  .slide-divider .part-label { color: rgba(255,255,255,0.65); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.65rem; }
+  .slide-divider h2 { font-family: 'DM Serif Display', serif; font-size: clamp(1.7rem,5vw,2.6rem); color: var(--white); line-height: 1.2; margin-bottom: 0.85rem; }
+  .slide-divider p { color: rgba(255,255,255,0.78); font-size: 0.9rem; line-height: 1.65; max-width: 480px; }
+
+  /* Content slide */
+  .slide-content { background: var(--off); }
+  .slide-content h2 { font-family: 'DM Serif Display', serif; font-size: clamp(1.2rem,3.5vw,1.8rem); color: var(--navy); margin-bottom: 1.1rem; line-height: 1.3; }
+
+  /* Activities slide */
+  .slide-activities { background: var(--white); }
+  .slide-activities h2 { font-family: 'DM Serif Display', serif; font-size: clamp(1.2rem,3vw,1.6rem); color: var(--navy); margin-bottom: 0.35rem; }
+  .activities-sub { font-size: 0.82rem; color: var(--slate); margin-bottom: 1.1rem; }
+  .btn-return {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    background: var(--navy); color: var(--white); border: none;
+    padding: 0.5rem 1rem; border-radius: 6px;
+    font-family: 'DM Sans',sans-serif; font-size: 0.8rem; font-weight: 600;
+    cursor: pointer; margin-bottom: 1.1rem; transition: background 0.18s;
+  }
+  .btn-return:hover { background: var(--teal); }
+
+  /* Activity group */
+  .act-group { margin-bottom: 1.1rem; }
+  .act-group-header {
+    background: var(--navy); color: var(--white);
+    padding: 0.45rem 0.85rem; border-radius: 7px 7px 0 0;
+    font-size: 0.75rem; font-weight: 700; letter-spacing: 0.05em;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .act-group-header .part-tag { color: var(--mint); font-size: 0.68rem; }
+
+  /* Individual activity card */
+  .act-card {
+    background: var(--off); border: 1px solid var(--border);
+    border-top: none; padding: 0;
+    transition: all 0.2s;
+  }
+  .act-card:last-child { border-radius: 0 0 7px 7px; }
+  .act-card-header {
+    display: flex; align-items: center; gap: 0.6rem;
+    padding: 0.7rem 0.85rem; cursor: pointer;
+    border-bottom: 1px solid var(--border);
+    user-select: none;
+  }
+  .act-card-header:hover { background: rgba(2,128,144,0.04); }
+  .act-status { width: 1.4rem; height: 1.4rem; border-radius: 50%; background: var(--border); display: flex; align-items: center; justify-content: center; font-size: 0.7rem; flex-shrink: 0; transition: all 0.2s; }
+  .act-status.done { background: var(--mint); color: var(--navy); }
+  .act-info { flex: 1; }
+  .act-title { font-size: 0.85rem; font-weight: 600; color: var(--navy); }
+  .act-desc { font-size: 0.75rem; color: var(--slate); margin-top: 0.1rem; }
+  .act-type { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 0.15rem 0.4rem; border-radius: 3px; flex-shrink: 0; }
+  .act-type.mc { background: rgba(2,128,144,0.1); color: var(--teal); }
+  .act-type.reveal { background: rgba(217,119,6,0.1); color: var(--gold); }
+  .act-type.quiz { background: rgba(26,46,90,0.1); color: var(--navy); }
+  .act-chevron { font-size: 0.8rem; color: var(--slate); transition: transform 0.2s; flex-shrink: 0; }
+  .act-card.open .act-chevron { transform: rotate(90deg); }
+  .act-body { display: none; padding: 1rem 0.85rem; border-bottom: 1px solid var(--border); }
+  .act-card.open .act-body { display: block; animation: fadeUp 0.2s ease; }
+
+  /* ── CONTENT COMPONENTS ── */
+  .card-row { display: grid; grid-template-columns: repeat(auto-fit,minmax(165px,1fr)); gap: 0.75rem; margin-bottom: 1.1rem; }
+  .info-card { background: var(--white); border-radius: 9px; padding: 1rem; box-shadow: 0 2px 10px rgba(26,46,90,0.07); border-top: 3px solid var(--teal); }
+  .info-card .ic-icon { font-size: 1.5rem; margin-bottom: 0.35rem; }
+  .info-card h4 { font-size: 0.9rem; font-weight: 600; color: var(--navy); margin-bottom: 0.25rem; }
+  .info-card p { font-size: 0.8rem; color: var(--slate); line-height: 1.5; }
+
+  .gap-list { display: flex; flex-direction: column; gap: 0.55rem; margin-bottom: 1.1rem; }
+  .gap-item { display: flex; gap: 0.75rem; align-items: flex-start; background: var(--white); border-radius: 8px; padding: 0.75rem 0.9rem; box-shadow: 0 1px 6px rgba(26,46,90,0.06); }
+  .gap-num { background: var(--teal); color: var(--white); width: 1.7rem; height: 1.7rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.72rem; font-weight: 700; flex-shrink: 0; }
+  .gap-num.red { background: var(--red); }
+  .gap-body strong { display: block; font-size: 0.87rem; color: var(--navy); margin-bottom: 0.12rem; }
+  .gap-fix { font-size: 0.78rem; color: var(--teal); font-style: italic; }
+
+  .ba-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; margin-bottom: 0.9rem; }
+  @media (max-width: 480px) { .ba-row { grid-template-columns: 1fr; } }
+  .ba-box { border-radius: 8px; padding: 0.9rem; border: 1.5px solid; }
+  .ba-box.before { background: var(--red-soft); border-color: #FC8181; }
+  .ba-box.after { background: var(--green-soft); border-color: #68D391; }
+  .ba-tag { display: inline-block; font-size: 0.62rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 0.12rem 0.4rem; border-radius: 3px; margin-bottom: 0.45rem; }
+  .ba-box.before .ba-tag { background: var(--red); color: var(--white); }
+  .ba-box.after .ba-tag { background: var(--green); color: var(--white); }
+  .ba-box p { font-size: 0.82rem; line-height: 1.5; }
+  .ba-box.before p { color: #742A2A; }
+  .ba-box.after p { color: #22543D; }
+
+  .dialogue { display: flex; flex-direction: column; gap: 0.45rem; margin-bottom: 1.1rem; }
+  .dl { display: flex; gap: 0.55rem; align-items: flex-start; }
+  .dl.staff { flex-direction: row-reverse; }
+  .dl-tag { font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; padding: 0.12rem 0.38rem; border-radius: 3px; white-space: nowrap; flex-shrink: 0; margin-top: 0.12rem; }
+  .dl.student .dl-tag { background: #EBF4FF; color: #2B6CB0; }
+  .dl.staff .dl-tag { background: rgba(2,128,144,0.12); color: var(--teal); }
+  .bubble { background: var(--white); border: 1px solid var(--border); border-radius: 9px; padding: 0.55rem 0.8rem; font-size: 0.82rem; color: var(--slate); max-width: calc(100% - 75px); line-height: 1.5; }
+  .dl.staff .bubble { background: rgba(2,195,154,0.08); border-color: rgba(2,128,144,0.2); }
+
+  .soft-table { display: flex; flex-direction: column; gap: 0.45rem; margin-bottom: 1.1rem; }
+  .soft-row { display: flex; border-radius: 7px; overflow: hidden; box-shadow: 0 1px 5px rgba(26,46,90,0.07); }
+  .soft-lbl { background: var(--navy); color: var(--white); padding: 0.6rem 0.8rem; font-size: 0.76rem; font-weight: 600; width: 125px; flex-shrink: 0; display: flex; align-items: center; }
+  @media (max-width: 400px) { .soft-lbl { width: 90px; font-size: 0.7rem; } }
+  .soft-ex { background: var(--white); padding: 0.6rem 0.8rem; font-size: 0.8rem; color: var(--slate); font-style: italic; flex: 1; border: 1px solid var(--border); border-left: none; display: flex; align-items: center; }
+
+  .sig-table { border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(26,46,90,0.07); margin-bottom: 1.1rem; }
+  .sig-head { display: grid; grid-template-columns: 1fr 1fr; }
+  .sig-head div { padding: 0.5rem 0.8rem; font-size: 0.75rem; font-weight: 700; color: var(--white); }
+  .sig-head div:first-child { background: var(--navy); }
+  .sig-head div:last-child { background: var(--teal); }
+  .sig-row { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--border); }
+  .sig-row:last-child { border-bottom: none; }
+  .sig-row:nth-child(odd) { background: var(--off); }
+  .sig-row:nth-child(even) { background: var(--white); }
+  .sig-row div { padding: 0.6rem 0.8rem; font-size: 0.79rem; }
+  .sig-row div:first-child { color: var(--navy); }
+  .sig-row div:last-child { color: var(--teal); font-style: italic; }
+
+  .scenario { background: var(--white); border-radius: 8px; box-shadow: 0 1px 6px rgba(26,46,90,0.07); overflow: hidden; margin-bottom: 0.75rem; }
+  .scen-sit { background: rgba(217,119,6,0.1); border-left: 3px solid var(--gold); padding: 0.6rem 0.9rem; font-size: 0.8rem; color: #92400E; font-weight: 500; }
+  .scen-resp { padding: 0.75rem 0.9rem; font-size: 0.82rem; color: var(--slate); font-style: italic; line-height: 1.6; }
+
+  .key-card { background: var(--navy); border-radius: 9px; padding: 1.1rem; margin-bottom: 1.1rem; }
+  .key-card h3 { font-family: 'DM Serif Display',serif; color: var(--mint); font-size: 1rem; margin-bottom: 0.4rem; }
+  .key-card p { color: #AECBD8; font-size: 0.84rem; line-height: 1.65; }
+
+  .reflection { display: flex; gap: 0.75rem; background: rgba(217,119,6,0.08); border: 1.5px solid rgba(217,119,6,0.22); border-radius: 8px; padding: 0.9rem; margin-bottom: 1.1rem; }
+  .refl-icon { font-size: 1.4rem; flex-shrink: 0; }
+  .refl-body strong { display: block; color: var(--gold); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 0.25rem; }
+  .refl-body p { font-size: 0.82rem; color: var(--slate); line-height: 1.5; }
+
+  .ref-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(150px,1fr)); gap: 0.65rem; margin-bottom: 1.1rem; }
+  .ref-card { background: var(--white); border-radius: 8px; box-shadow: 0 1px 6px rgba(26,46,90,0.07); overflow: hidden; }
+  .ref-head { padding: 0.45rem 0.8rem; font-size: 0.75rem; font-weight: 700; color: var(--white); }
+  .ref-head.teal { background: var(--teal); }
+  .ref-head.navy { background: var(--navy); }
+  .ref-card ul { list-style: none; padding: 0.6rem 0.8rem; }
+  .ref-card ul li { font-size: 0.75rem; color: var(--slate); padding: 0.22rem 0; border-bottom: 1px solid var(--border); }
+  .ref-card ul li::before { content: "› "; color: var(--teal); font-weight: 700; }
+  .ref-card ul li:last-child { border-bottom: none; }
+
+  .phrase-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(155px,1fr)); gap: 0.65rem; margin-bottom: 1.1rem; }
+  .phrase-col { background: var(--white); border-radius: 8px; box-shadow: 0 1px 6px rgba(26,46,90,0.07); overflow: hidden; }
+  .phrase-head { background: var(--teal); color: var(--white); padding: 0.45rem 0.8rem; font-size: 0.76rem; font-weight: 600; }
+  .phrase-col ul { list-style: none; padding: 0.6rem 0.8rem; }
+  .phrase-col ul li { font-size: 0.76rem; color: var(--slate); padding: 0.25rem 0; border-bottom: 1px solid var(--border); font-style: italic; }
+  .phrase-col ul li:last-child { border-bottom: none; }
+
+  /* ── EXERCISE COMPONENTS ── */
+  .ex-type-tag { display: inline-block; background: rgba(2,128,144,0.1); color: var(--teal); font-size: 0.65rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 0.15rem 0.45rem; border-radius: 3px; margin-bottom: 0.6rem; }
+  .ex-q { font-size: 0.88rem; font-weight: 600; color: var(--navy); margin-bottom: 0.75rem; line-height: 1.5; }
+  .ex-stem { font-style: italic; color: var(--slate); margin-bottom: 0.75rem; font-size: 0.83rem; line-height: 1.55; }
+
+  .mc-opts { display: flex; flex-direction: column; gap: 0.45rem; }
+  .mc-opt { display: flex; align-items: flex-start; gap: 0.6rem; padding: 0.7rem 0.85rem; border-radius: 7px; border: 1.5px solid var(--border); cursor: pointer; transition: all 0.15s; background: var(--off); font-size: 0.83rem; color: var(--slate); line-height: 1.45; }
+  .mc-opt:hover:not(.done) { border-color: var(--teal); background: rgba(2,128,144,0.04); }
+  .mc-opt.correct { border-color: var(--green); background: var(--green-soft); color: #22543D; }
+  .mc-opt.wrong { border-color: var(--red); background: var(--red-soft); color: #742A2A; }
+  .mc-opt.done { cursor: default; }
+  .mc-letter { background: var(--border); color: var(--slate); width: 1.4rem; height: 1.4rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.68rem; font-weight: 700; flex-shrink: 0; }
+  .mc-opt.correct .mc-letter { background: var(--green); color: var(--white); }
+  .mc-opt.wrong .mc-letter { background: var(--red); color: var(--white); }
+  .mc-fb { margin-top: 0.6rem; font-size: 0.81rem; padding: 0.55rem 0.8rem; border-radius: 6px; display: none; line-height: 1.5; }
+  .mc-fb.show { display: block; }
+  .mc-fb.good { background: var(--green-soft); color: #276749; border-left: 3px solid var(--green); }
+  .mc-fb.bad { background: var(--red-soft); color: var(--red); border-left: 3px solid var(--red); }
+
+  .reveal-btn { background: var(--off); border: 1.5px dashed var(--teal); border-radius: 7px; padding: 0.8rem; text-align: center; cursor: pointer; font-size: 0.83rem; color: var(--teal); font-weight: 500; transition: background 0.15s; }
+  .reveal-btn:hover { background: rgba(2,128,144,0.05); }
+  .reveal-ans { display: none; background: var(--green-soft); border: 1.5px solid #68D391; border-radius: 7px; padding: 0.85rem; font-size: 0.83rem; color: #22543D; line-height: 1.6; animation: fadeUp 0.22s ease; }
+  .reveal-ans.show { display: block; }
+  .reveal-note { font-size: 0.73rem; color: #276749; margin-top: 0.35rem; font-style: italic; }
+
+  /* Quiz in activities panel */
+  .quiz-q { margin-bottom: 0.85rem; }
+  .quiz-qn { font-size: 0.68rem; font-weight: 700; color: var(--teal); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 0.4rem; }
+  .quiz-q h4 { font-size: 0.86rem; font-weight: 600; color: var(--navy); margin-bottom: 0.65rem; line-height: 1.5; }
+  .quiz-stem { font-size: 0.8rem; color: var(--slate); font-style: italic; margin-bottom: 0.65rem; background: var(--off); padding: 0.45rem 0.7rem; border-radius: 5px; line-height: 1.5; }
+  .quiz-result { display: none; margin-top: 1.25rem; padding: 1.5rem; border-radius: 10px; text-align: center; }
+  .quiz-result.show { display: block; animation: fadeUp 0.25s ease; }
+  .quiz-result.ex { background: var(--green-soft); border: 2px solid #68D391; }
+  .quiz-result.gd { background: #FFFBEB; border: 2px solid #FCD34D; }
+  .quiz-result.kg { background: var(--red-soft); border: 2px solid #FC8181; }
+  .q-score { font-family: 'DM Serif Display',serif; font-size: 2.5rem; margin-bottom: 0.35rem; }
+  .quiz-result.ex .q-score { color: var(--green); }
+  .quiz-result.gd .q-score { color: var(--gold); }
+  .quiz-result.kg .q-score { color: var(--red); }
+  .q-msg { font-size: 0.95rem; font-weight: 600; color: var(--navy); margin-bottom: 0.25rem; }
+  .q-sub { font-size: 0.82rem; color: var(--slate); line-height: 1.5; }
+  .btn-submit { background: var(--mint); color: var(--navy); border: none; padding: 0.75rem 1.5rem; border-radius: 7px; font-family: 'DM Sans',sans-serif; font-weight: 700; font-size: 0.9rem; cursor: pointer; margin-top: 1rem; width: 100%; transition: opacity 0.2s; }
+  .btn-submit:hover { opacity: 0.9; }
+  .btn-submit:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  /* ── FOOTER NAV ── */
+  .slide-footer {
+    flex-shrink: 0; background: var(--white); border-top: 1px solid var(--border);
+    padding: 0.55rem 1rem; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+  }
+  .btn-slide { display: flex; align-items: center; gap: 0.35rem; padding: 0.55rem 1rem; border-radius: 7px; font-family: 'DM Sans',sans-serif; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.15s; border: none; }
+  .btn-prev { background: var(--off); color: var(--slate); border: 1.5px solid var(--border); }
+  .btn-prev:hover:not(:disabled) { border-color: var(--navy); color: var(--navy); }
+  .btn-nxt { background: var(--navy); color: var(--white); }
+  .btn-nxt:hover:not(:disabled) { background: var(--teal); }
+  .btn-slide:disabled { opacity: 0.3; cursor: not-allowed; }
+  .slide-counter { font-size: 0.75rem; color: var(--slate); text-align: center; line-height: 1.4; }
+  .slide-section-name { font-size: 0.65rem; color: #AECBD8; }
+
+
+  .slide-activity-prompt {
+    background: linear-gradient(135deg, #1A2E5A 0%, #028090 100%);
+    justify-content: center; align-items: center; text-align: center; gap: 0.75rem;
+  }
+  .ap-icon { font-size: 3rem; }
+  .ap-part { color: rgba(255,255,255,0.65); font-size: 0.78rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
+  .ap-heading { font-family: "DM Serif Display", serif; font-size: clamp(1.5rem,4vw,2.2rem); color: var(--white); line-height: 1.2; }
+  .ap-label { color: var(--mint); font-size: 0.92rem; font-weight: 500; max-width: 320px; line-height: 1.5; }
+  .ap-instruction { color: rgba(255,255,255,0.75); font-size: 0.85rem; line-height: 1.6; max-width: 280px; }
+  .ap-instruction strong { color: var(--white); }
+  .btn-go-activities {
+    background: var(--mint); color: var(--navy); border: none;
+    padding: 0.7rem 1.5rem; border-radius: 8px;
+    font-family: "DM Sans", sans-serif; font-weight: 700; font-size: 0.9rem;
+    cursor: pointer; transition: opacity 0.2s; margin-top: 0.5rem;
+  }
+  .btn-go-activities:hover { opacity: 0.88; }
+
+
+/* Standalone page overrides */
+html, body {
+  height: auto;
+  overflow: auto;
+  background: var(--white);
+}
+
+.page-header {
+  background: var(--navy);
+  padding: 1.25rem 1.5rem;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 12px rgba(26,46,90,0.25);
+}
+.page-header-inner {
+  max-width: 720px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.page-badge {
+  background: var(--mint);
+  color: var(--navy);
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.25rem 0.6rem;
+  border-radius: 4px;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+.page-title {
+  color: #AECBD8;
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+.progress-summary {
+  color: var(--mint);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.page-intro {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 0.5rem;
+}
+.page-intro h1 {
+  font-family: 'DM Serif Display', serif;
+  font-size: clamp(1.4rem, 4vw, 1.8rem);
+  color: var(--navy);
+  margin-bottom: 0.5rem;
+}
+.page-intro p {
+  font-size: 0.9rem;
+  color: var(--slate);
+  line-height: 1.6;
+  margin-bottom: 0.75rem;
+}
+.instructor-note {
+  background: rgba(2,128,144,0.07);
+  border-left: 3px solid var(--teal);
+  border-radius: 0 8px 8px 0;
+  padding: 0.75rem 1rem;
+  font-size: 0.85rem;
+  color: var(--teal);
+  margin-bottom: 1rem;
+}
+
+.activities-wrap {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 1rem 1.25rem 3rem;
+}
+
+/* Override slide-activities styles for standalone */
+.act-group-header {
+  border-radius: 8px 8px 0 0 !important;
+}
+.act-card:last-child {
+  border-radius: 0 0 8px 8px !important;
+  border-bottom: 1px solid var(--light-border) !important;
+}
+
+/* Completion counter */
+.done-counter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: var(--green-soft);
+  color: var(--green);
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.2rem 0.55rem;
+  border-radius: 4px;
+  transition: all 0.3s;
+}
+/* Force a light content surface regardless of device dark mode or preview backdrop.
+   This keeps the navy heading readable everywhere. The dark header bar keeps its own background. */
+html, body {
+  background: #F6F8FA !important;
+  color: #1A2E5A !important;
+}
+.page-intro {
+  background: #F6F8FA;
+}
+.page-intro h1 {
+  color: #1A2E5A !important;
+}
+.page-intro p {
+  color: #4A5568 !important;
+}
+@media (prefers-color-scheme: dark) {
+  html, body {
+    background: #F6F8FA !important;
+    color: #1A2E5A !important;
+  }
+  .page-intro h1 { color: #1A2E5A !important; }
+  .page-intro p  { color: #4A5568 !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="page-header">
+  <div class="page-header-inner">
+    <div style="display:flex;align-items:center;gap:0.65rem">
+      <span class="page-badge">Science Tokyo</span>
+      <span class="page-title">Activities &amp; Quiz</span>
+    </div>
+    <span class="progress-summary" id="done-count">0 / 9 completed</span>
+  </div>
+</div>
+
+<div class="page-intro">
+  <h1>📝 Activities &amp; Quiz</h1>
+  <p>Tap any activity to expand it and try the exercise. Your instructor will tell you which one to open at each stage of the session. Complete the Final Quiz at the end.</p>
+  <div class="instructor-note">
+    Follow your instructor's guidance on Zoom — they will tell you which activity to open and when.
+  </div>
+</div>
+
+<div class="activities-wrap">
+    <!-- Part 1: Cultural Context -->
+      <div class="act-group">
+        <div class="act-group-header">
+          <span>Part 1 · Cultural Context</span>
+          <span class="part-tag">Activities 1–2</span>
+        </div>
+
+        <div class="act-card" id="card-a1">
+          <div class="act-card-header" onclick="toggleAct('a1')">
+            <div class="act-status" id="status-a1">1</div>
+            <div class="act-info">
+              <div class="act-title">Activity 1 — Cultural Communication Styles</div>
+              <div class="act-desc">A student speaks loudly and seems very direct...</div>
+            </div>
+            <span class="act-type mc">MC</span>
+            <span class="act-chevron">›</span>
+          </div>
+          <div class="act-body" id="body-a1">
+            <span class="ex-type-tag">Multiple Choice</span>
+            <p class="ex-q">A student speaks loudly and seems very direct when asking for help. How should you interpret this?</p>
+            <div class="mc-opts">
+              <div class="mc-opt" onclick="mc(this,'wrong','fb-a1','status-a1')"><div class="mc-letter">A</div><span>They are being rude and should be reminded to speak more quietly.</span></div>
+              <div class="mc-opt" onclick="mc(this,'correct','fb-a1','status-a1')"><div class="mc-letter">B</div><span>This is likely a normal communication style in their culture — respond warmly and focus on helping them.</span></div>
+              <div class="mc-opt" onclick="mc(this,'wrong','fb-a1','status-a1')"><div class="mc-letter">C</div><span>They are frustrated with Science Tokyo and should be directed to the complaints office.</span></div>
+            </div>
+            <div class="mc-fb good" id="fb-a1-good">✓ Correct. Direct, expressive communication is normal in many cultures. Meet energy with warmth.</div>
+            <div class="mc-fb bad" id="fb-a1-bad">Consider the cultural context — what reads as "loud" in Japan is often simply a normal communication style elsewhere.</div>
+          </div>
+        </div>
+
+        <div class="act-card" id="card-a2">
+          <div class="act-card-header" onclick="toggleAct('a2')">
+            <div class="act-status" id="status-a2">2</div>
+            <div class="act-info">
+              <div class="act-title">Activity 2 — Indirect Refusals</div>
+              <div class="act-desc">You say "That might be a little difficult..." The student returns expecting it done.</div>
+            </div>
+            <span class="act-type reveal">Reveal</span>
+            <span class="act-chevron">›</span>
+          </div>
+          <div class="act-body" id="body-a2">
+            <span class="ex-type-tag">Click to Reveal</span>
+            <p class="ex-q">You say "That might be a little difficult to arrange." The student comes back the next day expecting it done. Why?</p>
+            <p class="ex-stem">Think about what went wrong — then reveal the explanation.</p>
+            <div class="reveal-btn" onclick="revealAct(this,'status-a2')">👆 Tap to reveal</div>
+            <div class="reveal-ans">The student interpreted "that might be a little difficult" as "it's possible but needs time." In Japan this means "no."<br><br><strong>Next time:</strong> "I'm afraid that isn't possible, but here is what I can do for you..."<p class="reveal-note">Indirect refusals cause confusion. A clear, warm "no" with an alternative is always better.</p></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Part 2: Communication Gaps -->
+      <div class="act-group">
+        <div class="act-group-header">
+          <span>Part 2 · Communication Gaps</span>
+          <span class="part-tag">Activities 3–4</span>
+        </div>
+
+        <div class="act-card" id="card-a3">
+          <div class="act-card-header" onclick="toggleAct('a3')">
+            <div class="act-status" id="status-a3">3</div>
+            <div class="act-info">
+              <div class="act-title">Activity 3 — Checking Understanding</div>
+              <div class="act-desc">A student looks confused after you explain the process...</div>
+            </div>
+            <span class="act-type mc">MC</span>
+            <span class="act-chevron">›</span>
+          </div>
+          <div class="act-body" id="body-a3">
+            <span class="ex-type-tag">Multiple Choice</span>
+            <p class="ex-q">A student looks confused after you explain the process. What is the best response?</p>
+            <div class="mc-opts">
+              <div class="mc-opt" onclick="mc(this,'wrong','fb-a3','status-a3')"><div class="mc-letter">A</div><span>Repeat the same explanation more slowly.</span></div>
+              <div class="mc-opt" onclick="mc(this,'correct','fb-a3','status-a3')"><div class="mc-letter">B</div><span>"Does that make sense? I can write the steps down for you."</span></div>
+              <div class="mc-opt" onclick="mc(this,'wrong','fb-a3','status-a3')"><div class="mc-letter">C</div><span>"You need to follow the instructions on the website."</span></div>
+            </div>
+            <div class="mc-fb good" id="fb-a3-good">✓ Exactly right. Checking in and offering to write it down shows both clarity and care.</div>
+            <div class="mc-fb bad" id="fb-a3-bad">Repeating the same words rarely helps — rephrase or offer a visual alternative instead.</div>
+          </div>
+        </div>
+
+        <div class="act-card" id="card-a4">
+          <div class="act-card-header" onclick="toggleAct('a4')">
+            <div class="act-status" id="status-a4">4</div>
+            <div class="act-info">
+              <div class="act-title">Activity 4 — Responding to Broken English</div>
+              <div class="act-desc">A student says: "I don't understand... the form... where?"</div>
+            </div>
+            <span class="act-type reveal">Reveal</span>
+            <span class="act-chevron">›</span>
+          </div>
+          <div class="act-body" id="body-a4">
+            <span class="ex-type-tag">Click to Reveal</span>
+            <p class="ex-q">A student says: "I don't understand... the form... where?"</p>
+            <p class="ex-stem">Think of a clear, friendly, supportive response — then reveal a model answer.</p>
+            <div class="reveal-btn" onclick="revealAct(this,'status-a4')">👆 Tap to reveal</div>
+            <div class="reveal-ans">"Of course! Let me show you." Then point to or draw a simple diagram: "This form — here. Fill in your name here. Bring it back to me."<p class="reveal-note">Action + gesture often communicates more than words alone.</p></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Part 3: Counter Language -->
+      <div class="act-group">
+        <div class="act-group-header">
+          <span>Part 3 · Counter Language</span>
+          <span class="part-tag">Activity 5</span>
+        </div>
+
+        <div class="act-card" id="card-a5">
+          <div class="act-card-header" onclick="toggleAct('a5')">
+            <div class="act-status" id="status-a5">5</div>
+            <div class="act-info">
+              <div class="act-title">Activity 5 — At the Counter</div>
+              <div class="act-desc">A student asks about a form but you are not sure which one...</div>
+            </div>
+            <span class="act-type mc">MC</span>
+            <span class="act-chevron">›</span>
+          </div>
+          <div class="act-body" id="body-a5">
+            <span class="ex-type-tag">Multiple Choice</span>
+            <p class="ex-q">A student asks about a form but you are not sure which one. What do you say?</p>
+            <div class="mc-opts">
+              <div class="mc-opt" onclick="mc(this,'wrong','fb-a5','status-a5')"><div class="mc-letter">A</div><span>"You need to check the website for the right form."</span></div>
+              <div class="mc-opt" onclick="mc(this,'wrong','fb-a5','status-a5')"><div class="mc-letter">B</div><span>"I don't know — try the main office."</span></div>
+              <div class="mc-opt" onclick="mc(this,'correct','fb-a5','status-a5')"><div class="mc-letter">C</div><span>"Let me check that for you — just one moment."</span></div>
+            </div>
+            <div class="mc-fb good" id="fb-a5-good">✓ Great. "Let me check" keeps the interaction open and supportive.</div>
+            <div class="mc-fb bad" id="fb-a5-bad">Even if you don't know, "let me check" keeps the door open. Never send a student away without trying.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Part 4: Rules & Requests -->
+      <div class="act-group">
+        <div class="act-group-header">
+          <span>Part 4 · Rules &amp; Requests</span>
+          <span class="part-tag">Activity 6</span>
+        </div>
+
+        <div class="act-card" id="card-a6">
+          <div class="act-card-header" onclick="toggleAct('a6')">
+            <div class="act-status" id="status-a6">6</div>
+            <div class="act-info">
+              <div class="act-title">Activity 6 — Saying No Softly</div>
+              <div class="act-desc">A student asks to borrow equipment without a reservation...</div>
+            </div>
+            <span class="act-type mc">MC</span>
+            <span class="act-chevron">›</span>
+          </div>
+          <div class="act-body" id="body-a6">
+            <span class="ex-type-tag">Multiple Choice</span>
+            <p class="ex-q">A student asks to borrow equipment without a reservation. Which is the best response?</p>
+            <div class="mc-opts">
+              <div class="mc-opt" onclick="mc(this,'wrong','fb-a6','status-a6')"><div class="mc-letter">A</div><span>"No, you need a reservation. Come back when you have one."</span></div>
+              <div class="mc-opt" onclick="mc(this,'correct','fb-a6','status-a6')"><div class="mc-letter">B</div><span>"I'm afraid equipment needs to be reserved in advance. Let me check if anything is available today."</span></div>
+              <div class="mc-opt" onclick="mc(this,'wrong','fb-a6','status-a6')"><div class="mc-letter">C</div><span>"That is not possible without a booking."</span></div>
+            </div>
+            <div class="mc-fb good" id="fb-a6-good">✓ Perfect use of the CARE formula — soft refusal, then an immediate offer to help.</div>
+            <div class="mc-fb bad" id="fb-a6-bad">This closes the interaction. Even when the answer is no, always try to offer a next step.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Part 5: Supporting Students -->
+      <div class="act-group">
+        <div class="act-group-header">
+          <span>Part 5 · Supporting Students</span>
+          <span class="part-tag">Activity 7</span>
+        </div>
+
+        <div class="act-card" id="card-a7">
+          <div class="act-card-header" onclick="toggleAct('a7')">
+            <div class="act-status" id="status-a7">7</div>
+            <div class="act-info">
+              <div class="act-title">Activity 7 — Translation Apps</div>
+              <div class="act-desc">A student shows you their phone with a Japanese translation...</div>
+            </div>
+            <span class="act-type mc">MC</span>
+            <span class="act-chevron">›</span>
+          </div>
+          <div class="act-body" id="body-a7">
+            <span class="ex-type-tag">Multiple Choice</span>
+            <p class="ex-q">A student shows you their phone with a Japanese translation of their question. What do you do?</p>
+            <div class="mc-opts">
+              <div class="mc-opt" onclick="mc(this,'wrong','fb-a7','status-a7')"><div class="mc-letter">A</div><span>Ask them to put the phone away and speak in English.</span></div>
+              <div class="mc-opt" onclick="mc(this,'wrong','fb-a7','status-a7')"><div class="mc-letter">B</div><span>Ignore the phone and continue explaining verbally.</span></div>
+              <div class="mc-opt" onclick="mc(this,'correct','fb-a7','status-a7')"><div class="mc-letter">C</div><span>Say "Of course — please go ahead" and read their screen, then respond in simple English.</span></div>
+            </div>
+            <div class="mc-fb good" id="fb-a7-good">✓ Exactly right. Welcoming translation tools removes pressure and shows genuine support.</div>
+            <div class="mc-fb bad" id="fb-a7-bad">Translation tools are your ally — welcoming them shows respect and removes pressure from the student.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Part 6: Written Communication -->
+      <div class="act-group">
+        <div class="act-group-header">
+          <span>Part 6 · Written Communication</span>
+          <span class="part-tag">Activity 8</span>
+        </div>
+
+        <div class="act-card" id="card-a8">
+          <div class="act-card-header" onclick="toggleAct('a8')">
+            <div class="act-status" id="status-a8">8</div>
+            <div class="act-info">
+              <div class="act-title">Activity 8 — Plain English Rewrite</div>
+              <div class="act-desc">Rewrite a bureaucratic sentence in plain, clear English.</div>
+            </div>
+            <span class="act-type reveal">Reveal</span>
+            <span class="act-chevron">›</span>
+          </div>
+          <div class="act-body" id="body-a8">
+            <span class="ex-type-tag">Click to Reveal</span>
+            <p class="ex-q">Rewrite this in plain English:</p>
+            <p class="ex-stem">"The submission of the requisite documentation must be completed prior to the expiration of the designated deadline."</p>
+            <div class="reveal-btn" onclick="revealAct(this,'status-a8')">👆 Tap to reveal</div>
+            <div class="reveal-ans">"Please submit your documents before the deadline."<p class="reveal-note">7 words instead of 19 — and far easier for a non-native reader to understand.</p></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Final Quiz -->
+      <div class="act-group">
+        <div class="act-group-header" style="background:var(--mint);color:var(--navy)">
+          <span>Final Quiz</span>
+          <span class="part-tag" style="color:var(--navy)">8 Questions</span>
+        </div>
+
+        <div class="act-card" id="card-quiz">
+          <div class="act-card-header" onclick="toggleAct('quiz')">
+            <div class="act-status" id="status-quiz">🎯</div>
+            <div class="act-info">
+              <div class="act-title">Final Quiz — All Sections</div>
+              <div class="act-desc">8 questions covering everything from today's session.</div>
+            </div>
+            <span class="act-type quiz">Quiz</span>
+            <span class="act-chevron">›</span>
+          </div>
+          <div class="act-body" id="body-quiz">
+            <div class="quiz-q"><div class="quiz-qn">Question 1 of 8</div><h4>A student is silent after you explain the visa process. What should you do?</h4><div class="mc-opts"><div class="mc-opt" onclick="qa(this,0,false)"><div class="mc-letter">A</div><span>Wait for them to speak — do not interrupt.</span></div><div class="mc-opt" onclick="qa(this,0,true)"><div class="mc-letter">B</div><span>"Does that make sense? I can write the steps down if you'd like."</span></div><div class="mc-opt" onclick="qa(this,0,false)"><div class="mc-letter">C</div><span>Repeat the explanation again from the beginning.</span></div></div></div>
+            <div class="quiz-q"><div class="quiz-qn">Question 2 of 8</div><h4>Which phrase best opens a counter interaction?</h4><div class="mc-opts"><div class="mc-opt" onclick="qa(this,1,false)"><div class="mc-letter">A</div><span>"What do you want?"</span></div><div class="mc-opt" onclick="qa(this,1,false)"><div class="mc-letter">B</div><span>"Can I help?"</span></div><div class="mc-opt" onclick="qa(this,1,true)"><div class="mc-letter">C</div><span>"How can I help you today?"</span></div></div></div>
+            <div class="quiz-q"><div class="quiz-qn">Question 3 of 8</div><h4>A student asks for something not possible. Which uses CARE correctly?</h4><div class="mc-opts"><div class="mc-opt" onclick="qa(this,2,false)"><div class="mc-letter">A</div><span>"That is not possible. Come back next week."</span></div><div class="mc-opt" onclick="qa(this,2,true)"><div class="mc-letter">B</div><span>"I understand. Unfortunately that isn't available today, but I can check what alternatives we have."</span></div><div class="mc-opt" onclick="qa(this,2,false)"><div class="mc-letter">C</div><span>"I'm sorry, there is nothing I can do."</span></div></div></div>
+            <div class="quiz-q"><div class="quiz-qn">Question 4 of 8</div><h4>A student says "yes" to all your questions but still looks confused. Why?</h4><div class="mc-opts"><div class="mc-opt" onclick="qa(this,3,false)"><div class="mc-letter">A</div><span>They understood everything but are shy.</span></div><div class="mc-opt" onclick="qa(this,3,true)"><div class="mc-letter">B</div><span>They may be saying "yes" out of politeness, not because they understood.</span></div><div class="mc-opt" onclick="qa(this,3,false)"><div class="mc-letter">C</div><span>They are not interested in what you are saying.</span></div></div></div>
+            <div class="quiz-q"><div class="quiz-qn">Question 5 of 8</div><h4>A student says: "My visa... letter... today possible?"</h4><p class="quiz-stem">Which response is Clear, Friendly, and Supportive?</p><div class="mc-opts"><div class="mc-opt" onclick="qa(this,4,false)"><div class="mc-letter">A</div><span>"We cannot issue letters same-day. Fill the form and return in three business days."</span></div><div class="mc-opt" onclick="qa(this,4,false)"><div class="mc-letter">B</div><span>"A letter? Come back tomorrow."</span></div><div class="mc-opt" onclick="qa(this,4,true)"><div class="mc-letter">C</div><span>"Of course — I can help. An official letter takes three days, but I can give you something today showing you are enrolled. Would that help?"</span></div></div></div>
+            <div class="quiz-q"><div class="quiz-qn">Question 6 of 8</div><h4>Which best demonstrates the CARE formula?</h4><div class="mc-opts"><div class="mc-opt" onclick="qa(this,5,false)"><div class="mc-letter">A</div><span>"I cannot help you. Please speak to another office."</span></div><div class="mc-opt" onclick="qa(this,5,false)"><div class="mc-letter">B</div><span>"I understand, but the rules are the rules."</span></div><div class="mc-opt" onclick="qa(this,5,true)"><div class="mc-letter">C</div><span>"I completely understand. Unfortunately that isn't possible today, but let me check what I can arrange."</span></div></div></div>
+            <div class="quiz-q"><div class="quiz-qn">Question 7 of 8</div><h4>A student emails asking why their application was rejected. Which opening is best?</h4><div class="mc-opts"><div class="mc-opt" onclick="qa(this,6,false)"><div class="mc-letter">A</div><span>"Dear Student, Your application was rejected because..."</span></div><div class="mc-opt" onclick="qa(this,6,true)"><div class="mc-letter">B</div><span>"Dear [Name], Thank you for your message. I am sorry to hear your application was not successful. Here is what happened..."</span></div><div class="mc-opt" onclick="qa(this,6,false)"><div class="mc-letter">C</div><span>"Hi, We cannot discuss application decisions by email."</span></div></div></div>
+            <div class="quiz-q"><div class="quiz-qn">Question 8 of 8</div><h4>A student from another country raises their voice slightly. What is the most likely explanation?</h4><div class="mc-opts"><div class="mc-opt" onclick="qa(this,7,false)"><div class="mc-letter">A</div><span>They are being deliberately rude.</span></div><div class="mc-opt" onclick="qa(this,7,false)"><div class="mc-letter">B</div><span>They do not respect Science Tokyo's staff.</span></div><div class="mc-opt" onclick="qa(this,7,true)"><div class="mc-letter">C</div><span>This may be a normal communication style in their culture — respond with warmth and focus on solving their problem.</span></div></div></div>
+            <button class="btn-submit" id="quiz-sub" onclick="submitQuiz()" disabled>See My Score →</button>
+            <div class="quiz-result" id="quiz-res">
+              <div class="q-score" id="q-score"></div>
+              <div class="q-msg" id="q-msg"></div>
+              <div class="q-sub" id="q-sub"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    
+</div>
+
+<script>
+  const qA = new Array(8).fill(null);
+
+  function toggleAct(id) {
+    const card = document.getElementById('card-' + id);
+    const body = document.getElementById('body-' + id);
+    const isOpen = card.classList.contains('open');
+    // Close all others
+    document.querySelectorAll('.act-card').forEach(c => c.classList.remove('open'));
+    if (!isOpen) card.classList.add('open');
+  }
+
+  function mc(el, result, fbId, statusId) {
+    if (el.classList.contains('done')) return;
+    const parent = el.closest('.mc-opts');
+    parent.querySelectorAll('.mc-opt').forEach(o => o.classList.add('done'));
+    el.classList.add(result);
+    if (result === 'correct') {
+      const fb = document.getElementById(fbId + '-good');
+      if (fb) fb.classList.add('show');
+      markDone(statusId);
+    } else {
+      const fb = document.getElementById(fbId + '-bad');
+      if (fb) fb.classList.add('show');
+      parent.querySelectorAll('.mc-opt').forEach(o => {
+        if ((o.getAttribute('onclick')||'').includes("'correct'")) o.classList.add('correct');
+      });
+      markDone(statusId);
+    }
+  }
+
+  function revealAct(el, statusId) {
+    el.style.display = 'none';
+    el.nextElementSibling.classList.add('show');
+    markDone(statusId);
+  }
+
+  function markDone(statusId) {
+    const s = document.getElementById(statusId);
+    if (s) { s.textContent = '✓'; s.classList.add('done'); }
+  }
+
+  function qa(el, idx, correct) {
+    if (el.classList.contains('done')) return;
+    const parent = el.closest('.quiz-q');
+    parent.querySelectorAll('.mc-opt').forEach(o => o.classList.add('done'));
+    el.classList.add(correct ? 'correct' : 'wrong');
+    if (!correct) {
+      parent.querySelectorAll('.mc-opt').forEach(o => {
+        if ((o.getAttribute('onclick')||'').includes('true')) o.classList.add('correct');
+      });
+    }
+    qA[idx] = correct;
+    if (qA.every(a => a !== null)) document.getElementById('quiz-sub').disabled = false;
+  }
+
+  function submitQuiz() {
+    const score = qA.filter(Boolean).length;
+    const res = document.getElementById('quiz-res');
+    document.getElementById('q-score').textContent = score + ' / 8';
+    res.classList.remove('ex','gd','kg');
+    if (score >= 7) {
+      res.classList.add('ex');
+      document.getElementById('q-msg').textContent = 'Outstanding! 🎉';
+      document.getElementById('q-sub').textContent = "You have a strong grasp of supportive English communication. Science Tokyo's international students are in good hands.";
+    } else if (score >= 5) {
+      res.classList.add('gd');
+      document.getElementById('q-msg').textContent = 'Good work! 👍';
+      document.getElementById('q-sub').textContent = 'A solid result. Review the Quick Reference card and keep practising the phrases you found tricky.';
+    } else {
+      res.classList.add('kg');
+      document.getElementById('q-msg').textContent = 'Keep going! 💪';
+      document.getElementById('q-sub').textContent = 'Revisit the softening language and CARE formula sections — and bookmark the Quick Reference card.';
+    }
+    res.classList.add('show');
+    document.getElementById('quiz-sub').disabled = true;
+    markDone('status-quiz');
+    res.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  // Update completion counter
+  function updateCounter() {
+    const done = document.querySelectorAll('.act-status.done').length;
+    const total = document.querySelectorAll('.act-status').length;
+    const el = document.getElementById('done-count');
+    if (el) el.textContent = done + ' / ' + total + ' completed';
+  }
+
+  // Patch markDone to also update counter
+  const _origMarkDone = markDone;
+  function markDone(statusId) {
+    _origMarkDone(statusId);
+    updateCounter();
+  }
+</script>
+</body>
+</html>
